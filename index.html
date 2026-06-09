@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KlanEdu - Interaktiv Mobil MVP Prototipi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            bg: '#030712',
+                            card: '#0b1329',
+                            cyan: '#06b6d4',
+                            lime: '#84cc16',
+                            accent: '#3b82f6',
+                            border: '#1f2937'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Space Grotesk', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- PWA uchun Manifest Meta Teglari -->
+    <meta name="theme-color" content="#030712">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body class="bg-slate-950 text-slate-100 flex items-center justify-center min-h-screen py-10 px-4 font-sans selection:bg-cyan-500 selection:text-black">
+
+    <!-- Startap uchun yordamchi menyu va ma'lumot (Desktop ekranlar uchun chap tomonda) -->
+    <div class="hidden lg:flex flex-col max-w-sm mr-10 space-y-6">
+        <div class="bg-gray-900 border border-cyan-950 p-6 rounded-2xl shadow-xl">
+            <div class="flex items-center space-x-3 mb-4">
+                <div class="bg-cyan-500/10 p-2.5 rounded-lg border border-cyan-500/20 text-cyan-400">
+                    <i class="fa-solid fa-circle-info text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white font-mono">PWA App MVP</h3>
+            </div>
+            <p class="text-slate-400 text-sm leading-relaxed">
+                Bu <strong class="text-cyan-400">KlanEdu</strong> ilovasining o'rnatiluvchi maketi. Uni kompyuteringiz yoki telefoningizga dastur sifatida yuklab oling!
+            </p>
+            
+            <!-- Kompyuter uchun O'rnatish Tugmasi -->
+            <button id="pwa-install-btn-desktop" onclick="triggerPwaInstall()" class="w-full mt-4 bg-gradient-to-r from-cyan-500 to-lime-500 text-slate-950 py-3 rounded-xl text-xs font-bold uppercase tracking-wider hover:opacity-90 transition hidden flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-download text-sm"></i>
+                <span>Kompyuterga o'rnatish</span>
+            </button>
+
+            <div class="mt-4 p-3 bg-slate-950/80 rounded-xl border border-slate-800 space-y-2 text-xs">
+                <div class="flex justify-between"><span class="text-slate-500">Platforma:</span> <span class="text-cyan-400 font-semibold">PWA (Cross-platform)</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Mablag' sarfi:</span> <span class="text-lime-400 font-semibold">$0 (No-Code MVP)</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Moslik:</span> <span class="text-purple-400 font-semibold">Windows, iOS, Android</span></div>
+            </div>
+        </div>
+        <div class="bg-gray-900/60 border border-slate-800/80 p-6 rounded-2xl">
+            <h4 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Qanday test qilinadi?</h4>
+            <ul class="space-y-3 text-xs text-slate-400">
+                <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-lime-400 mt-0.5"></i> <span>Darslarni ko'rib, kod bo'limida vazifani bajaring.</span></li>
+                <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-lime-400 mt-0.5"></i> <span>Klan bo'limida jamoa holatini kuzating.</span></li>
+                <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-lime-400 mt-0.5"></i> <span>Kiber-Labda shifrni topib, real xakerlikni sinang!</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Mobil telefon simulyatori -->
+    <div class="w-full max-w-[410px] h-[820px] bg-black border-[12px] border-slate-800 rounded-[50px] shadow-2xl relative overflow-hidden flex flex-col ring-8 ring-slate-900 ring-offset-2 ring-offset-slate-950">
+        
+        <!-- Telefon uchun premium ogohlantirish modal oynasi (Custom Alerts) -->
+        <div id="custom-alert-modal" class="absolute inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-6 hidden backdrop-blur-sm">
+            <div class="bg-slate-900 border border-slate-850 rounded-3xl p-5 w-full max-w-[280px] shadow-2xl text-center transform scale-95 transition-all duration-300" id="alert-box">
+                <div id="alert-icon-container" class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-xl"></div>
+                <h4 id="alert-title" class="text-sm font-bold text-white font-mono mb-1">Eslatma</h4>
+                <p id="alert-message" class="text-xs text-slate-300 leading-relaxed mb-4"></p>
+                <button onclick="closeAppAlert()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2.5 rounded-xl font-bold transition">
+                    Yopish
+                </button>
+            </div>
+        </div>
+
+        <!-- Telefon dinamigi va kamerasi (Notch) -->
+        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-40 h-6 bg-slate-800 rounded-b-2xl z-50 flex items-center justify-center">
+            <div class="w-12 h-1 bg-black rounded-full mb-1"></div>
+            <div class="w-2.5 h-2.5 bg-slate-900 rounded-full ml-4 mb-1"></div>
+        </div>
+
+        <!-- Yuqori holat paneli (Status Bar) -->
+        <div class="bg-slate-950 px-6 pt-7 pb-2 flex justify-between items-center text-xs text-slate-400 font-mono z-40 select-none">
+            <span id="current-time">10:42</span>
+            <div class="flex items-center space-x-1.5">
+                <i class="fa-solid fa-signal"></i>
+                <span class="text-[10px]">5G</span>
+                <i class="fa-solid fa-battery-three-quarters"></i>
+            </div>
+        </div>
+
+        <!-- Ilova Sarlavhasi (Header) -->
+        <header class="bg-slate-950 border-b border-slate-900 px-5 py-3 flex items-center justify-between z-40">
+            <div class="flex items-center space-x-2">
+                <span class="text-lg font-bold font-mono tracking-tight bg-gradient-to-r from-cyan-400 to-lime-400 bg-clip-text text-transparent">KlanEdu</span>
+                <span class="text-[9px] bg-cyan-950 text-cyan-400 border border-cyan-800/30 px-1.5 py-0.5 rounded-full font-bold uppercase">BETA</span>
+            </div>
+            <!-- Foydalanuvchi ma'lumotlari -->
+            <div class="flex items-center space-x-2.5">
+                <div class="text-right">
+                    <p class="text-[11px] font-bold text-slate-200" id="user-name">Sardor (Siz)</p>
+                    <p class="text-[9px] text-lime-400 font-mono font-bold" id="user-xp"><span id="xp-val">120</span> XP</p>
+                </div>
+                <div class="w-8 h-8 rounded-full border border-cyan-500/30 bg-gradient-to-br from-cyan-900 to-slate-950 flex items-center justify-center text-xs font-bold text-cyan-400">
+                    S
+                </div>
+            </div>
+        </header>
+
+        <!-- Asosiy ekran kontenti (Scrollable) -->
+        <main class="flex-1 overflow-y-auto bg-gradient-to-b from-slate-950 to-slate-900 p-4 pb-20 space-y-4" id="app-content">
+
+            <!-- Mobil qurilmalar uchun o'rnatish banneri -->
+            <div id="pwa-install-banner-mobile" class="hidden bg-gradient-to-r from-cyan-950 to-slate-900 border border-cyan-500/30 p-3.5 rounded-2xl flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                        <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-white">Mobil ilovani o'rnating</h4>
+                        <p class="text-[10px] text-slate-400">Tezkor kirish va qulaylik</p>
+                    </div>
+                </div>
+                <button onclick="triggerPwaInstall()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-bold font-mono transition">
+                    O'rnatish
+                </button>
+            </div>
+
+            <!-- TABS 1: KVESTLAR / HOME -->
+            <div id="tab-quests" class="space-y-4">
+                <!-- Reyting Progress bari -->
+                <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+                    <div class="flex justify-between items-center mb-1.5 text-xs">
+                        <span class="text-slate-400">Sizning Darajangiz</span>
+                        <span class="text-cyan-400 font-bold">Lvl 1 Novice</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-gradient-to-r from-cyan-500 to-lime-500 h-full transition-all duration-500" style="width: 40%" id="xp-progress"></div>
+                    </div>
+                    <div class="flex justify-between items-center mt-1.5 text-[10px] text-slate-500 font-mono">
+                        <span>120 XP</span>
+                        <span>Keyingi darajagacha 180 XP qoldi</span>
+                    </div>
+                </div>
+
+                <!-- Kun Kvesti banneri -->
+                <div class="bg-gradient-to-br from-cyan-950/80 to-slate-950 border border-cyan-500/20 p-5 rounded-3xl relative overflow-hidden">
+                    <div class="absolute -right-8 -bottom-8 w-24 h-24 bg-cyan-500/10 rounded-full blur-xl"></div>
+                    <span class="text-[9px] bg-cyan-500/20 text-cyan-300 px-2.5 py-1 rounded-full font-bold tracking-wider uppercase">Bugungi Missiya</span>
+                    <h2 class="text-lg font-bold text-white mt-2.5 font-mono">Python-da For sikllari</h2>
+                    <p class="text-xs text-slate-300 mt-1 leading-relaxed">Sikllar yordamida takrorlanuvchi kod yozishni o'rganamiz. Pastdagi vazifani yechib, 50 XP to'plang!</p>
+                    
+                    <!-- Video dars play knopkasi -->
+                    <div class="mt-4 flex items-center space-x-3 bg-cyan-950/40 p-2.5 rounded-xl border border-cyan-500/10">
+                        <button class="w-8 h-8 rounded-lg bg-cyan-500 flex items-center justify-center text-slate-950 hover:bg-cyan-400 transition" onclick="showAppAlert('Dars videosi yuklanmoqda... (Birlashtirilgan YouTube darsi)', 'info')">
+                            <i class="fa-solid fa-play ml-0.5"></i>
+                        </button>
+                        <div>
+                            <p class="text-xs font-bold text-slate-100">Dars videosini ko'rish</p>
+                            <p class="text-[10px] text-cyan-400">Davomiyligi: 8 daqiqa</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amaliy Kod Topshirig'i (Interaktiv Sandbox) -->
+                <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl space-y-3" id="quest-card">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono"><i class="fa-solid fa-terminal mr-1 text-lime-400"></i> Amaliy kvest</h3>
+                        <span class="text-[10px] text-lime-400 font-mono">+50 XP</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-normal">
+                        <strong>Vazifa:</strong> Ekranga 5 marta "Salom" so'zini chiqaruvchi for siklini yozing. Bo'sh joyni to'ldiring:
+                    </p>
+                    
+                    <!-- Kod muharriri simulyatori -->
+                    <div class="bg-slate-950 rounded-xl p-3.5 border border-slate-800 font-mono text-xs text-slate-300 space-y-1">
+                        <div><span class="text-orange-400">for</span> i <span class="text-orange-400">in</span> <span class="text-cyan-400">range</span>(5):</div>
+                        <div class="pl-6 flex items-center space-x-1">
+                            <span class="text-purple-400">print</span>(<input type="text" id="code-input" placeholder='"so`z"' class="bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-lime-300 focus:outline-none focus:border-lime-500 w-24 text-center font-mono">)
+                        </div>
+                    </div>
+
+                    <button onclick="checkCodeQuest()" class="w-full bg-gradient-to-r from-cyan-500 to-lime-500 text-slate-950 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wide hover:opacity-90 transition">
+                        Kodni Tekshirish
+                    </button>
+                </div>
+            </div>
+
+            <!-- TABS 2: KLAN / TEAM -->
+            <div id="tab-clan" class="space-y-4 hidden">
+                <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] bg-lime-950 text-lime-400 border border-lime-800/30 px-2 py-0.5 rounded-full font-bold">Mening Klanim</span>
+                            <h2 class="text-lg font-bold text-white mt-1.5 font-mono">Cyber_Sherlari</h2>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-slate-400">Klan XP</span>
+                            <p class="text-base font-bold text-lime-400 font-mono">1,240</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        Hamma klan a'zolari bugungi kvestni bajarishi kerak. Shunda sizlarga jamoaviy bonus va yangi daraja ochiladi!
+                    </p>
+                </div>
+
+                <!-- Klan a'zolari ro'yxati -->
+                <div class="bg-slate-900/50 border border-slate-800 rounded-2xl divide-y divide-slate-800/80 overflow-hidden">
+                    <!-- Member 1 (Siz) -->
+                    <div class="p-3 flex items-center justify-between">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-7 h-7 bg-cyan-900/40 rounded-full flex items-center justify-center text-[10px] font-bold text-cyan-400 border border-cyan-500/20">S</div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-200">Sardor (Siz)</h4>
+                                <p class="text-[10px] text-slate-500 font-mono">Haftalik: 240 XP</p>
+                            </div>
+                        </div>
+                        <span id="my-clan-status" class="text-[10px] bg-amber-500/10 text-amber-500 border border-amber-500/20 px-2 py-0.5 rounded-full font-bold">Kutilmoqda</span>
+                    </div>
+
+                    <!-- Member 2 -->
+                    <div class="p-3 flex items-center justify-between">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-7 h-7 bg-slate-800 rounded-full flex items-center justify-center text-[10px] font-bold text-slate-400">A</div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-200">Ali</h4>
+                                <p class="text-[10px] text-slate-500 font-mono">Haftalik: 320 XP</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] bg-lime-500/15 text-lime-400 border border-lime-500/20 px-2 py-0.5 rounded-full font-bold"><i class="fa-solid fa-check mr-0.5"></i> Bajarildi</span>
+                    </div>
+
+                    <!-- Member 3 -->
+                    <div class="p-3 flex items-center justify-between">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-7 h-7 bg-slate-800 rounded-full flex items-center justify-center text-[10px] font-bold text-slate-400">V</div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-200">Vali</h4>
+                                <p class="text-[10px] text-slate-500 font-mono">Haftalik: 180 XP</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] bg-amber-500/10 text-amber-500 border border-amber-500/20 px-2 py-0.5 rounded-full font-bold">Kutilmoqda</span>
+                    </div>
+
+                    <!-- Member 4 -->
+                    <div class="p-3 flex items-center justify-between">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-7 h-7 bg-slate-800 rounded-full flex items-center justify-center text-[10px] font-bold text-slate-400">M</div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-200">Malika</h4>
+                                <p class="text-[10px] text-slate-500 font-mono">Haftalik: 280 XP</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] bg-lime-500/15 text-lime-400 border border-lime-500/20 px-2 py-0.5 rounded-full font-bold"><i class="fa-solid fa-check mr-0.5"></i> Bajarildi</span>
+                    </div>
+                </div>
+
+                <!-- Chat / Turtib qo'yish knopkasi -->
+                <button onclick="showAppAlert('Klaningizga Telegram-da darsni tezroq bitirish haqida eslatildi!', 'success')" class="w-full bg-slate-900 border border-slate-800 hover:border-cyan-500/40 text-xs py-2.5 rounded-xl flex items-center justify-center space-x-2 text-slate-300 transition">
+                    <i class="fa-solid fa-paper-plane text-cyan-400"></i>
+                    <span>Klandoshlarga turtki berish (Nudge)</span>
+                </button>
+            </div>
+
+            <!-- TABS 3: REYTING / LEADERBOARD -->
+            <div id="tab-leaderboard" class="space-y-4 hidden">
+                <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+                    <h2 class="text-base font-bold text-white font-mono flex items-center"><i class="fa-solid fa-trophy mr-2 text-yellow-400"></i> Global Klanlar Reytingi</h2>
+                    <p class="text-xs text-slate-400 mt-1 leading-normal">Ushbu reyting haftalik klanlar kvest bajarishi va ochkolariga qarab o'zgaradi.</p>
+                </div>
+
+                <!-- Reyting Jadvali -->
+                <div class="bg-slate-900/50 border border-slate-800 rounded-2xl divide-y divide-slate-800/80 overflow-hidden">
+                    <!-- Rank 1 -->
+                    <div class="p-3 flex items-center justify-between bg-yellow-500/5">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-5 text-center font-mono font-bold text-yellow-400 text-sm">1</span>
+                            <div class="w-7 h-7 bg-yellow-400/10 border border-yellow-400/20 rounded-full flex items-center justify-center text-[10px] text-yellow-400"><i class="fa-solid fa-crown"></i></div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-200">Python_Ritsarlari</h4>
+                                <p class="text-[9px] text-slate-500">4 ta koder faol</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-yellow-400">1,540 XP</span>
+                    </div>
+
+                    <!-- Rank 2 (Sizning Klan) -->
+                    <div class="p-3 flex items-center justify-between bg-cyan-500/5">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-5 text-center font-mono font-bold text-cyan-400 text-sm">2</span>
+                            <div class="w-7 h-7 bg-cyan-400/10 border border-cyan-400/20 rounded-full flex items-center justify-center text-[10px] text-cyan-400"><i class="fa-solid fa-shield"></i></div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-200">Cyber_Sherlari (Siz)</h4>
+                                <p class="text-[9px] text-slate-500">Klaningiz darajasi</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-cyan-400" id="clan-xp-val">1,240 XP</span>
+                    </div>
+
+                    <!-- Rank 3 -->
+                    <div class="p-3 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-5 text-center font-mono font-bold text-slate-500 text-sm">3</span>
+                            <div class="w-7 h-7 bg-slate-800 rounded-full flex items-center justify-center text-[10px] text-slate-400"><i class="fa-solid fa-code"></i></div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-200">Linux_Xakerlari</h4>
+                                <p class="text-[9px] text-slate-500">3 ta koder faol</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-slate-300">1,110 XP</span>
+                    </div>
+
+                    <!-- Rank 4 -->
+                    <div class="p-3 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-5 text-center font-mono font-bold text-slate-500 text-sm">4</span>
+                            <div class="w-7 h-7 bg-slate-800 rounded-full flex items-center justify-center text-[10px] text-slate-400"><i class="fa-solid fa-terminal"></i></div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-200">C_Ustalar</h4>
+                                <p class="text-[9px] text-slate-500">2 ta koder faol</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-slate-400">950 XP</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS 4: KIBER-LAB / CYBER-LAB -->
+            <div id="tab-cyber" class="space-y-4 hidden">
+                <div class="bg-gradient-to-br from-violet-950/80 to-slate-950 border border-violet-500/20 p-4 rounded-2xl">
+                    <div class="flex items-center space-x-2">
+                        <div class="bg-violet-500/20 p-1.5 rounded-lg border border-violet-500/30 text-violet-400">
+                            <i class="fa-solid fa-user-secret"></i>
+                        </div>
+                        <h2 class="text-base font-bold text-white font-mono">Cyber-Lab: Shifrlar</h2>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                        Kiberxavfsizlikda ma'lumotlarni shifrlash va uni tahlil qilish (cryptography) juda muhim. Keling, birinchi xakerlik kvestingizni bajaramiz!
+                    </p>
+                </div>
+
+                <!-- Cyber Challenge -->
+                <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl space-y-3" id="cyber-quest-card">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] bg-violet-950 text-violet-400 border border-violet-800/30 px-2 py-0.5 rounded-full font-bold">CTF Kvest</span>
+                        <span class="text-xs font-mono font-bold text-violet-400">+100 XP</span>
+                    </div>
+                    <p class="text-xs text-slate-300">
+                        Quyidagi matn <strong>Base64</strong> usulida shifrlangan. Uni oching (decode) va javobni kiriting:
+                    </p>
+
+                    <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 text-center font-mono text-xs text-violet-300 select-all break-all cursor-pointer" title="Nusxalash uchun bosing">
+                        U3RhcnRhcCBtdXZhZmZhcWl5YXRsaSBib2xzaW4h
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-[10px] text-slate-500 font-mono uppercase block">Javobingiz:</label>
+                        <input type="text" id="cyber-input" placeholder="Bu yerga yechimni yozing..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-violet-500 font-sans">
+                    </div>
+
+                    <!-- Yordam / Hint -->
+                    <div class="text-[11px] text-slate-400 flex justify-between items-center px-1">
+                        <button onclick="showCyberHint()" class="text-violet-400 hover:underline"><i class="fa-solid fa-lightbulb mr-1"></i> Hint (Yordam)</button>
+                        <span class="text-slate-500 font-mono">Qiyinchilik: Oson</span>
+                    </div>
+
+                    <button onclick="checkCyberQuest()" class="w-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white py-2.5 rounded-xl text-xs font-bold uppercase tracking-wide hover:opacity-95 transition">
+                        Shifrni Tekshirish
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Pastki Navigatsiya paneli (Bottom Navigation) -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-slate-950 border-t border-slate-900 h-16 px-4 flex justify-between items-center z-40 select-none">
+            
+            <!-- Nav Item 1: Home/Quests -->
+            <button onclick="switchTab('quests')" id="nav-quests" class="flex flex-col items-center justify-center flex-1 py-2 text-cyan-400 transition-colors">
+                <i class="fa-solid fa-code text-lg"></i>
+                <span class="text-[9px] font-semibold mt-1">Darslar</span>
+            </button>
+
+            <!-- Nav Item 2: Clan -->
+            <button onclick="switchTab('clan')" id="nav-clan" class="flex flex-col items-center justify-center flex-1 py-2 text-slate-500 hover:text-slate-300 transition-colors">
+                <i class="fa-solid fa-users text-lg"></i>
+                <span class="text-[9px] font-semibold mt-1">Klan</span>
+            </button>
+
+            <!-- Nav Item 3: Leaderboard -->
+            <button onclick="switchTab('leaderboard')" id="nav-leaderboard" class="flex flex-col items-center justify-center flex-1 py-2 text-slate-500 hover:text-slate-300 transition-colors">
+                <i class="fa-solid fa-trophy text-lg"></i>
+                <span class="text-[9px] font-semibold mt-1">Reyting</span>
+            </button>
+
+            <!-- Nav Item 4: Cyber-Lab -->
+            <button onclick="switchTab('cyber')" id="nav-cyber" class="flex flex-col items-center justify-center flex-1 py-2 text-slate-500 hover:text-slate-300 transition-colors">
+                <i class="fa-solid fa-terminal text-lg"></i>
+                <span class="text-[9px] font-semibold mt-1">Cyber-Lab</span>
+            </button>
+
+        </nav>
+
+        <!-- Telefon pastki chizig'i (Home Indicator) -->
+        <div class="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-slate-800 rounded-full z-50"></div>
+
+    </div>
+
+    <!-- Mobil ilova logikasi va interaktiv funksiyalari (JS) -->
+    <script>
+        // Vaqtni yangilash
+        function updateTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            hours = hours < 10 ? '0' + hours : hours;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            document.getElementById('current-time').innerText = hours + ':' + minutes;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Custom modal tizimi (JS standard alert o'rniga)
+        function showAppAlert(message, type = 'info') {
+            const modal = document.getElementById('custom-alert-modal');
+            const alertBox = document.getElementById('alert-box');
+            const iconContainer = document.getElementById('alert-icon-container');
+            const titleEl = document.getElementById('alert-title');
+            const msgEl = document.getElementById('alert-message');
+
+            if (type === 'success') {
+                iconContainer.className = "w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-xl bg-lime-500/10 border border-lime-500/20 text-lime-400";
+                iconContainer.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                titleEl.innerText = "Muvaffaqiyatli";
+            } else if (type === 'error') {
+                iconContainer.className = "w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-xl bg-rose-500/10 border border-rose-500/20 text-rose-400";
+                iconContainer.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                titleEl.innerText = "Xatolik";
+            } else if (type === 'warning') {
+                iconContainer.className = "w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-xl bg-amber-500/10 border border-amber-500/20 text-amber-400";
+                iconContainer.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                titleEl.innerText = "Ogohlantirish";
+            } else {
+                iconContainer.className = "w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400";
+                iconContainer.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
+                titleEl.innerText = "Eslatma";
+            }
+
+            msgEl.innerText = message;
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                alertBox.classList.remove('scale-95');
+                alertBox.classList.add('scale-100');
+            }, 10);
+        }
+
+        // Modalni yopish
+        function closeAppAlert() {
+            const modal = document.getElementById('custom-alert-modal');
+            const alertBox = document.getElementById('alert-box');
+            alertBox.classList.remove('scale-100');
+            alertBox.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 150);
+        }
+
+        // Tizimdagi global holat (State)
+        let state = {
+            xp: 120,
+            hasCompletedCodeQuest: false,
+            hasCompletedCyberQuest: false,
+            clanXp: 1240
+        };
+
+        // Darajani yangilash funksiyasi
+        function updateXpDisplay() {
+            document.getElementById('xp-val').innerText = state.xp;
+            
+            // Maksimum 300 XP gacha foizni hisoblash
+            const percent = Math.min((state.xp / 300) * 100, 100);
+            document.getElementById('xp-progress').style.width = percent + '%';
+            
+            // Klan ochkolarini yangilash
+            document.getElementById('clan-xp-val').innerText = state.clanXp.toLocaleString() + ' XP';
+        }
+
+        // Tablarni almashtirish
+        function switchTab(tabId) {
+            // Hamma tablarni yashirish
+            document.getElementById('tab-quests').classList.add('hidden');
+            document.getElementById('tab-clan').classList.add('hidden');
+            document.getElementById('tab-leaderboard').classList.add('hidden');
+            document.getElementById('tab-cyber').classList.add('hidden');
+
+            // Hamma tugmalarni odatiy rangga o'tkazish
+            const tabs = ['quests', 'clan', 'leaderboard', 'cyber'];
+            tabs.forEach(t => {
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.classList.remove('text-cyan-400', 'text-lime-400', 'text-violet-400');
+                navBtn.classList.add('text-slate-500');
+            });
+
+            // Tanlangan tabni ko'rsatish
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Tanlangan tugmaga mos rang berish
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.remove('text-slate-500');
+            if (tabId === 'quests') activeBtn.classList.add('text-cyan-400');
+            else if (tabId === 'clan') activeBtn.classList.add('text-lime-400');
+            else if (tabId === 'leaderboard') activeBtn.classList.add('text-amber-400');
+            else if (tabId === 'cyber') activeBtn.classList.add('text-violet-400');
+        }
+
+        // Python dars kvestini tekshirish
+        function checkCodeQuest() {
+            if (state.hasCompletedCodeQuest) {
+                showAppAlert('Siz bu kvestni allaqachon bajargansiz!', 'warning');
+                return;
+            }
+
+            const codeInput = document.getElementById('code-input').value.trim();
+            // To'g'ri javob "Salom" yoki 'Salom'
+            if (codeInput === '"Salom"' || codeInput === "'Salom'" || codeInput.toLowerCase() === 'salom') {
+                state.xp += 50;
+                state.clanXp += 50;
+                state.hasCompletedCodeQuest = true;
+                
+                updateXpDisplay();
+                
+                // UI ni muvaffaqiyatli deb o'zgartirish
+                document.getElementById('quest-card').innerHTML = `
+                    <div class="text-center py-6 space-y-3">
+                        <div class="w-12 h-12 rounded-full bg-lime-500/20 border border-lime-500/30 flex items-center justify-center text-lime-400 mx-auto text-xl">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <h4 class="text-sm font-bold text-white font-mono">KOD TO'G'RI BAJARILDI!</h4>
+                        <p class="text-xs text-lime-400 font-bold font-mono">+50 XP KlanEdu hisobingizga qo'shildi!</p>
+                    </div>
+                `;
+
+                // Klan bo'limidagi sizning statusni ham "Bajarildi" qilish
+                document.getElementById('my-clan-status').className = "text-[10px] bg-lime-500/15 text-lime-400 border border-lime-500/20 px-2 py-0.5 rounded-full font-bold";
+                document.getElementById('my-clan-status').innerHTML = '<i class="fa-solid fa-check mr-0.5"></i> Bajarildi';
+                
+                showAppAlert('Ajoyib! Kod muvaffaqiyatli tekshirildi. +50 XP!', 'success');
+            } else {
+                showAppAlert("Xato! Maslahat: range(5) ichidagi kodga e'tibor bering va \"Salom\" so'zini print ichida to'g'ri yozing.", 'error');
+            }
+        }
+
+        // Kiberxavfsizlik kvesti yordam oynasi
+        function showCyberHint() {
+            showAppAlert("Yordam: Base64 kodini internetdagi \"Base64 decoder\" saytlari orqali hal qilishingiz mumkin. Yoki kiberxavfsizlikda o'rganganimizdek: \"U3Rh...\" so'zi \"Startap...\" deb tarjima qilinadi. To'liq yozuvni toping!", 'info');
+        }
+
+        // Kiber-Lab kvestini tekshirish
+        function checkCyberQuest() {
+            if (state.hasCompletedCyberQuest) {
+                showAppAlert('Siz kiber kvestni allaqachon bajargansiz!', 'warning');
+                return;
+            }
+
+            const inputVal = document.getElementById('cyber-input').value.trim();
+            // Haqiqiy decoded text: "Startap muvaffaqiyatli bo'lsin!"
+            const answers = [
+                "startap muvaffaqiyatli bo'lsin!",
+                "startap muvaffaqiyatli bo`lsin!",
+                "startap muvaffaqiyatli bo'lsin",
+                "startap muvaffaqiyatli bo‘lsin!"
+            ];
+
+            if (answers.includes(inputVal.toLowerCase())) {
+                state.xp += 100;
+                state.clanXp += 100;
+                state.hasCompletedCyberQuest = true;
+
+                updateXpDisplay();
+
+                document.getElementById('cyber-quest-card').innerHTML = `
+                    <div class="text-center py-6 space-y-3">
+                        <div class="w-12 h-12 rounded-full bg-violet-500/20 border border-violet-500/30 flex items-center justify-center text-violet-400 mx-auto text-xl animate-bounce">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <h4 class="text-sm font-bold text-white font-mono">TIZIM DEKODLANDI!</h4>
+                        <p class="text-xs text-violet-300">"Startap muvaffaqiyatli bo'lsin!" xabari to'g'ri o'qildi.</p>
+                        <p class="text-xs text-violet-400 font-bold font-mono">+100 XP Kiber-Mukofot!</p>
+                    </div>
+                `;
+                showAppAlert("Muvaffaqiyat! Tizim dekodlandi, kiber-kvest bajarildi. +100 XP!", 'success');
+            } else {
+                showAppAlert("Xato shifr. Qayta urinib ko'ring yoki Hint (Yordam) knopkasini bosing!", 'error');
+            }
+        }
+
+        // --- PWA O'RNATISH LOGIKASI ---
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Standart brauzer oynasini to'xtatish
+            e.preventDefault();
+            // Voqeani saqlab qo'yish
+            deferredPrompt = e;
+            
+            // Kompyuterlar uchun tugmani ko'rsatish
+            const desktopBtn = document.getElementById('pwa-install-btn-desktop');
+            if (desktopBtn) desktopBtn.classList.remove('hidden');
+
+            // Mobil telefonlar uchun banner ko'rsatish
+            const mobileBanner = document.getElementById('pwa-install-banner-mobile');
+            if (mobileBanner) mobileBanner.classList.remove('hidden');
+        });
+
+        async function triggerPwaInstall() {
+            if (!deferredPrompt) {
+                showAppAlert("Ilova allaqachon o'rnatilgan yoki PWA rejimini qo'llab-quvvatlamaydi.", "info");
+                return;
+            }
+            
+            // O'rnatish oynasini chiqarish
+            deferredPrompt.prompt();
+            
+            // Foydalanuvchi qarorini tekshirish
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showAppAlert("KlanEdu muvaffaqiyatli o'rnatildi! Endi uni ish stolidan ochishingiz mumkin.", "success");
+            }
+            
+            deferredPrompt = null;
+            
+            // Tugmalarni yashirish
+            const desktopBtn = document.getElementById('pwa-install-btn-desktop');
+            if (desktopBtn) desktopBtn.classList.add('hidden');
+
+            const mobileBanner = document.getElementById('pwa-install-banner-mobile');
+            if (mobileBanner) mobileBanner.classList.add('hidden');
+        }
+
+        // Ilova o'rnatib bo'linganidan so'ng ishlaydigan hodisa
+        window.addEventListener('appinstalled', (evt) => {
+            showAppAlert("Tabriklaymiz! KlanEdu klaningiz smartfoningizga muvaffaqiyatli joylashdi.", "success");
+        });
+    </script>
+</body>
+</html>
